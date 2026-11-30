@@ -11,6 +11,7 @@ auto_switch = false
 delivery = "herdr"
 
 [ui]
+host_cursor = "native"
 show_agent_labels_on_pane_borders = true
 status_indicators = "symbols"
 
