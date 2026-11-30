@@ -1,9 +1,18 @@
 format = """
 $directory\
-$custom\
+${custom.jj}\
 $line_break\
-$jobs\
+${custom.stopped_jobs}\
+${custom.running_jobs}\
 $character"""
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[N ❮](bold yellow)"
+vimcmd_replace_one_symbol = "[R ❮](bold purple)"
+vimcmd_replace_symbol = "[R ❮](bold purple)"
+vimcmd_visual_symbol = "[V ❮](bold cyan)"
 
 # Hide package & runtime version clutter
 [package]
@@ -42,7 +51,18 @@ shell = ["jj-starship"]
 format = "$output "
 
 [jobs]
+disabled = true
+
+[custom.stopped_jobs]
+when = 'test "$_stopped_jobs" -gt 0'
+command = 'printf "%s" "$_stopped_jobs"'
 symbol = "✦ "
-number_threshold = 1
-symbol_threshold = 1
+style = "bold yellow"
+format = "[$symbol$output]($style) "
+
+[custom.running_jobs]
+when = 'test "$_running_jobs" -gt 0'
+command = 'printf "%s" "$_running_jobs"'
+symbol = "⚙ "
 style = "dimmed yellow"
+format = "[$symbol$output]($style) "
