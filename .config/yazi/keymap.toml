@@ -1,0 +1,40 @@
+# Navigation: '-' goes up a directory (oil.nvim muscle memory)
+[[mgr.prepend_keymap]]
+on = "-"
+run = "leave"
+desc = "Go to parent directory"
+
+# Toggle hidden files with 'g.' (matching oil.nvim) in addition to default '.'
+[[mgr.prepend_keymap]]
+on = ["g", "."]
+run = "hidden toggle"
+desc = "Toggle hidden files"
+
+# File manipulation: Vim-style double-tap 'dd' to trash (prevents accidental single-key 'd' deletion)
+[[mgr.prepend_keymap]]
+on = ["d", "d"]
+run = "remove"
+desc = "Trash selected files"
+
+[[mgr.prepend_keymap]]
+on = ["d", "D"]
+run = "remove --permanently"
+desc = "Permanently delete selected files"
+
+# Rename with 'cw' (change word) alongside default 'r'
+[[mgr.prepend_keymap]]
+on = ["c", "w"]
+run = "rename --cursor=before_ext"
+desc = "Rename file"
+
+# Quick filter (like narrowing a buffer) and fuzzy jump
+[[mgr.prepend_keymap]]
+on = "f"
+run = "filter --smart"
+desc = "Filter files in current directory"
+
+# Copy file path to clipboard with 'yp'
+[[mgr.prepend_keymap]]
+on = ["y", "p"]
+run = "copy path"
+desc = "Copy file path"
