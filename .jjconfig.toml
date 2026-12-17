@@ -1,0 +1,51 @@
+[aliases]
+mr = ["resolve", "--tool", "mergiraf"]
+# Usage: jj prune
+prune-bookmarks = ["bookmark", "forget", "-r", "(bookmarks() & ::trunk()) ~ trunk()"]
+prune = ["abandon", "empty() & mutable() & ~@ & ~merges() & (description(exact:\"\") | description(glob:\"clanker*\"))"]
+
+#check-push = ["diff", "-r", "'heads(::@) ~ bookmarks(private) ~ mutable()'", "--stat"]
+wss = ["workspace", "update-stale"]
+# Usage: jj sync
+sync = ["git", "fetch", "--all-remotes"]
+
+branch-diff = ["diff", "-r", "trunk()..@"]
+
+[revset-aliases]
+private = """
+(
+  bookmarks(glob:'win-*') |
+  bookmarks(glob:'clanker-*') |
+  description(exact-i:'wip') |
+  description(exact-i:'clanker') |
+  ::files('glob:.CNTR/**') |
+  ::files('glob:.hatl/**') |
+  ::files('glob:.CLANKER*')
+) & mutable()
+"""
+
+[git]
+private-commits = "private"
+
+[ui]
+diff-editor = "difftastic"
+
+[merge-tools.difftastic]
+program = "difft"
+diff-args = ["--color=always", "$left", "$right"]
+
+[preview]
+# Force preview panes inside jjui to use Difftastic and auto-fit terminal width
+revision_command = [
+  "show",
+  "--tool", "difftastic",
+  "--color", "always",
+  "-r", "$change_id"
+]
+file_command = [
+  "diff",
+  "--tool", "difftastic",
+  "--color", "always",
+  "-r", "$change_id",
+  "$file"
+]
