@@ -17,8 +17,7 @@ alias ls eza
 alias ll 'eza -l'
 alias la 'eza -la'
 alias sg ast-grep
-
-alias just 'just --justfile ~/.config/just/justfile'
+alias zj zellij
 
 set -gx PLAYWRIGHT_CHROMIUM_CHANNEL chromium
 set -gx PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH /usr/bin/chromium
