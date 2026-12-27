@@ -1,23 +1,42 @@
-default_layout "compact"
+// layouts/agentic.kdl: compact bar on top + agent-first swap layouts.
+default_layout "agentic"
 pane_frames false
 simplified_ui true
-session_serialization true
 show_startup_tips false
+show_release_notes false
+
+// Agents print long output. Keep more scrollback for review and EditScrollback.
+scroll_buffer_size 100000
+
+// Resurrect agent sessions after a crash or reboot, with visible pane text.
+session_serialization true
+serialize_pane_viewport true
+scrollback_lines_to_serialize 2000
+
+// Closing the terminal window detaches. Running agents keep working.
+on_force_close "detach"
+
+// Kitty protocol lets agent TUIs read Shift+Enter, Ctrl+Enter, etc.
+support_kitty_keyboard_protocol true
+
+copy_on_select true
+mouse_mode true
 
 keybinds clear-defaults=true {
     locked {
-        bind "Ctrl g" { SwitchToMode "normal"; }
+        bind "Ctrl Alt g" { SwitchToMode "normal"; }
     }
     shared_except "locked" {
-        bind "Ctrl g" { SwitchToMode "locked"; }
+        bind "Ctrl Alt g" { SwitchToMode "locked"; }
         bind "Ctrl b" { SwitchToMode "tmux"; }
-        bind "Alt h" { MoveFocus "left"; }
+        // Alt keys here must stay free in fish. Fish uses alt-h (man page),
+        // alt-l (list token) and alt-f (forward-word, also in Claude Code).
+        // Focus left/right: use Ctrl b h / Ctrl b l.
         bind "Alt j" { MoveFocus "down"; }
         bind "Alt k" { MoveFocus "up"; }
-        bind "Alt l" { MoveFocus "right"; }
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
-        bind "Alt f" { ToggleFloatingPanes; }
+        bind "Alt i" { ToggleFloatingPanes; }
     }
     tmux {
         bind "Esc" { SwitchToMode "normal"; }
@@ -45,6 +64,50 @@ keybinds clear-defaults=true {
         bind "k" { MoveFocus "up"; SwitchToMode "normal"; }
         bind "l" { MoveFocus "right"; SwitchToMode "normal"; }
         bind "space" { NextSwapLayout; }
+        // Inbox: panes that need you (agent approvals, failures, done commands).
+        bind "g" { ToggleSessionCard; SwitchToMode "normal"; }
+        bind "f" { ToggleFloatingPanes; SwitchToMode "normal"; }
+        bind "F" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
+        bind "s" { ToggleActiveSyncTab; SwitchToMode "normal"; }
+        bind "r" { SwitchToMode "resize"; }
+        bind "m" { SwitchToMode "move"; }
+        bind "$" { SwitchToMode "renamepane"; PaneNameInput 0; }
+        bind "1" { GoToTab 1; SwitchToMode "normal"; }
+        bind "2" { GoToTab 2; SwitchToMode "normal"; }
+        bind "3" { GoToTab 3; SwitchToMode "normal"; }
+        bind "4" { GoToTab 4; SwitchToMode "normal"; }
+        bind "5" { GoToTab 5; SwitchToMode "normal"; }
+        bind "6" { GoToTab 6; SwitchToMode "normal"; }
+        bind "7" { GoToTab 7; SwitchToMode "normal"; }
+        bind "8" { GoToTab 8; SwitchToMode "normal"; }
+        bind "9" { GoToTab 9; SwitchToMode "normal"; }
+    }
+    resize {
+        bind "h" { Resize "Increase left"; }
+        bind "j" { Resize "Increase down"; }
+        bind "k" { Resize "Increase up"; }
+        bind "l" { Resize "Increase right"; }
+        bind "H" { Resize "Decrease left"; }
+        bind "J" { Resize "Decrease down"; }
+        bind "K" { Resize "Decrease up"; }
+        bind "L" { Resize "Decrease right"; }
+        bind "=" { Resize "Increase"; }
+        bind "-" { Resize "Decrease"; }
+    }
+    move {
+        bind "h" { MovePane "left"; }
+        bind "j" { MovePane "down"; }
+        bind "k" { MovePane "up"; }
+        bind "l" { MovePane "right"; }
+        bind "tab" { MovePane; }
+    }
+    shared_among "resize" "move" "scroll" "search" {
+        bind "esc" { SwitchToMode "normal"; }
+        bind "enter" { SwitchToMode "normal"; }
+    }
+    renamepane {
+        bind "esc" { UndoRenamePane; SwitchToMode "normal"; }
+        bind "enter" { SwitchToMode "normal"; }
     }
     scroll {
         bind "Ctrl c" { ScrollToBottom; SwitchToMode "normal"; }
@@ -63,6 +126,7 @@ keybinds clear-defaults=true {
         bind "enter" { SwitchToMode "search"; }
     }
     search {
+        bind "Ctrl c" { ScrollToBottom; SwitchToMode "normal"; }
         bind "n" { Search "down"; }
         bind "p" { Search "up"; }
         bind "c" { SearchToggleOption "CaseSensitivity"; }
