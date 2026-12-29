@@ -41,6 +41,11 @@ scrollback_lines_to_serialize 2000
 // Closing the terminal window detaches. Running agents keep working.
 on_force_close "detach"
 
+// Show builds and tests in the inbox while they run, not only when they end.
+attention {
+    track_commands true
+}
+
 // Kitty protocol lets agent TUIs read Shift+Enter, Ctrl+Enter, etc.
 support_kitty_keyboard_protocol true
 
@@ -52,71 +57,84 @@ keybinds clear-defaults=true {
         bind "Ctrl Alt g" { SwitchToMode "normal"; }
     }
     shared_except "locked" {
-        bind "Ctrl Alt g" { SwitchToMode "locked"; }
+        bind "Ctrl Alt g" { SwitchToMode "locked"; } // DIRECT: lock keys
         bind "Ctrl b" { SwitchToMode "tmux"; }
         // Alt keys here must stay free in fish. Fish uses alt-h (man page),
         // alt-l (list token) and alt-f (forward-word, also in Claude Code).
         // Focus left/right: use Ctrl b h / Ctrl b l.
-        bind "Alt j" { MoveFocus "down"; }
-        bind "Alt k" { MoveFocus "up"; }
-        bind "Alt [" { PreviousSwapLayout; }
-        bind "Alt ]" { NextSwapLayout; }
-        bind "Alt i" { ToggleFloatingPanes; }
+        bind "Alt j" { MoveFocus "down"; } // DIRECT: focus down
+        bind "Alt k" { MoveFocus "up"; } // DIRECT: focus up
+        bind "Alt [" { PreviousSwapLayout; } // DIRECT: previous layout
+        bind "Alt ]" { NextSwapLayout; } // DIRECT: next layout
+        bind "Alt i" { ToggleFloatingPanes; } // DIRECT: show floating
     }
     tmux {
         bind "Esc" { SwitchToMode "normal"; }
+        // Key sheet. It shows only binds that end with "// GROUP: label".
+        bind "?" { // TOOLS: this sheet
+            Run "sh" "-c" "python3 ~/.config/zellij/scripts/keys.py || { printf '\\n[exit %s] Press Enter to close.' $?; read -r _; }" {
+                name "keys"
+                floating true
+                close_on_exit true
+                x "10%"
+                y "5%"
+                width "80%"
+                height "90%"
+            }
+            SwitchToMode "normal"
+        }
         bind "Ctrl b" { Write 2; SwitchToMode "normal"; }
-        bind "-" { NewPane "down"; SwitchToMode "normal"; }
-        bind "v" { NewPane "right"; SwitchToMode "normal"; }
-        bind "c" { NewTab; SwitchToMode "normal"; }
-        bind "," { SwitchToMode "renametab"; }
-        bind "[" { SwitchToMode "scroll"; }
-        bind "n" { GoToNextTab; SwitchToMode "normal"; }
-        bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
-        bind "o" { FocusNextPane; }
-        bind "x" { CloseFocus; SwitchToMode "normal"; }
-        bind "z" { ToggleFocusFullscreen; SwitchToMode "normal"; }
-        bind "d" { Detach; SwitchToMode "normal"; }
+        bind "-" { NewPane "down"; SwitchToMode "normal"; } // PANES: split down
+        bind "v" { NewPane "right"; SwitchToMode "normal"; } // PANES: split right
+        bind "c" { NewTab; SwitchToMode "normal"; } // TABS: new
+        bind "," { SwitchToMode "renametab"; } // TABS: rename
+        bind "[" { SwitchToMode "scroll"; } // TOOLS: scroll mode
+        bind "n" { GoToNextTab; SwitchToMode "normal"; } // TABS: next
+        bind "p" { GoToPreviousTab; SwitchToMode "normal"; } // TABS: previous
+        bind "o" { FocusNextPane; } // PANES: next
+        bind "x" { CloseFocus; SwitchToMode "normal"; } // PANES: close
+        bind "z" { ToggleFocusFullscreen; SwitchToMode "normal"; } // PANES: fullscreen
+        bind "d" { Detach; SwitchToMode "normal"; } // SESSIONS: detach
         // clear-defaults removes Ctrl q. This is the only Quit binding.
-        bind "Q" { Quit; }
-        bind "Tab" { ToggleTab; SwitchToMode "normal"; }
-        bind "X" { CloseTab; SwitchToMode "normal"; }
-        bind "<" { MoveTab "left"; }
-        bind ">" { MoveTab "right"; }
-        bind "b" { BreakPane; SwitchToMode "normal"; }
+        bind "Q" { Quit; } // SESSIONS: quit
+        bind "Tab" { ToggleTab; SwitchToMode "normal"; } // TABS: last
+        bind "X" { CloseTab; SwitchToMode "normal"; } // TABS: close
+        bind "<" { MoveTab "left"; } // TABS: move left
+        bind ">" { MoveTab "right"; } // TABS: move right
+        bind "b" { BreakPane; SwitchToMode "normal"; } // PANES: move to new tab
         // Open agent output in the editor without the scroll-mode step.
-        bind "e" { EditScrollback; SwitchToMode "normal"; }
-        bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "e" { EditScrollback; SwitchToMode "normal"; } // TOOLS: edit scrollback
+        bind "/" { SwitchToMode "entersearch"; SearchInput 0; } // TOOLS: search
         // tmux default split keys.
-        bind "\"" { NewPane "down"; SwitchToMode "normal"; }
-        bind "%" { NewPane "right"; SwitchToMode "normal"; }
-        bind "w" {
+        bind "\"" { NewPane "down"; SwitchToMode "normal"; } // PANES: split down
+        bind "%" { NewPane "right"; SwitchToMode "normal"; } // PANES: split right
+        bind "w" { // SESSIONS: manager
             LaunchOrFocusPlugin "session-manager" {
                 floating true
                 move_to_focused_tab true
             }
             SwitchToMode "normal"
         }
-        bind "h" { MoveFocus "left"; SwitchToMode "normal"; }
-        bind "j" { MoveFocus "down"; SwitchToMode "normal"; }
-        bind "k" { MoveFocus "up"; SwitchToMode "normal"; }
-        bind "l" { MoveFocus "right"; SwitchToMode "normal"; }
-        bind "space" { NextSwapLayout; }
+        bind "h" { MoveFocus "left"; SwitchToMode "normal"; } // PANES: focus
+        bind "j" { MoveFocus "down"; SwitchToMode "normal"; } // PANES: focus
+        bind "k" { MoveFocus "up"; SwitchToMode "normal"; } // PANES: focus
+        bind "l" { MoveFocus "right"; SwitchToMode "normal"; } // PANES: focus
+        bind "space" { NextSwapLayout; } // LAYOUT: next layout
         // Inbox: panes that need you (agent approvals, failures, done commands).
-        bind "g" { ToggleSessionCard; SwitchToMode "normal"; }
+        bind "g" { ToggleSessionCard; SwitchToMode "normal"; } // SESSIONS: inbox
         // Can switch session to reach the pane that needs you.
-        bind "a" { GoToNextAttention; SwitchToMode "normal"; }
-        bind ";" { FocusLastPane; SwitchToMode "normal"; }
-        bind "L" { ToggleSession; SwitchToMode "normal"; }
+        bind "a" { GoToNextAttention; SwitchToMode "normal"; } // SESSIONS: needs you
+        bind ";" { FocusLastPane; SwitchToMode "normal"; } // PANES: last
+        bind "L" { ToggleSession; SwitchToMode "normal"; } // SESSIONS: last
         // One session per project. Directories with the same basename share a session.
-        bind "N" {
+        bind "N" { // SESSIONS: open project
             Run "fish" "-c" "set -l d (zoxide query -l | fzf); and zellij action switch-session (basename $d) --cwd $d --layout agentic" {
                 floating true
                 close_on_exit true
             }
             SwitchToMode "normal"
         }
-        bind "C" {
+        bind "C" { // TOOLS: claude
             Run "claude" {
                 direction "Right"
                 name "claude"
@@ -124,7 +142,7 @@ keybinds clear-defaults=true {
             SwitchToMode "normal"
         }
         // On failure, wait for Enter. close_on_exit alone hides the error.
-        bind "J" {
+        bind "J" { // TOOLS: jjui
             Run "sh" "-c" "jjui || { printf '\\n[exit %s] Press Enter to close.' $?; read -r _; }" {
                 name "jjui"
                 floating true
@@ -136,7 +154,7 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "normal"
         }
-        bind "G" {
+        bind "G" { // TOOLS: lazygit
             Run "sh" "-c" "lazygit || { printf '\\n[exit %s] Press Enter to close.' $?; read -r _; }" {
                 name "lazygit"
                 floating true
@@ -148,21 +166,21 @@ keybinds clear-defaults=true {
             }
             SwitchToMode "normal"
         }
-        bind "f" { ToggleFloatingPanes; SwitchToMode "normal"; }
-        bind "F" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
-        bind "s" { ToggleActiveSyncTab; SwitchToMode "normal"; }
-        bind "r" { SwitchToMode "resize"; }
-        bind "m" { SwitchToMode "move"; }
-        bind "$" { SwitchToMode "renamepane"; PaneNameInput 0; }
-        bind "1" { GoToTab 1; SwitchToMode "normal"; }
-        bind "2" { GoToTab 2; SwitchToMode "normal"; }
-        bind "3" { GoToTab 3; SwitchToMode "normal"; }
-        bind "4" { GoToTab 4; SwitchToMode "normal"; }
-        bind "5" { GoToTab 5; SwitchToMode "normal"; }
-        bind "6" { GoToTab 6; SwitchToMode "normal"; }
-        bind "7" { GoToTab 7; SwitchToMode "normal"; }
-        bind "8" { GoToTab 8; SwitchToMode "normal"; }
-        bind "9" { GoToTab 9; SwitchToMode "normal"; }
+        bind "f" { ToggleFloatingPanes; SwitchToMode "normal"; } // LAYOUT: show floating
+        bind "F" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; } // LAYOUT: float or embed
+        bind "s" { ToggleActiveSyncTab; SwitchToMode "normal"; } // LAYOUT: type in all panes
+        bind "r" { SwitchToMode "resize"; } // LAYOUT: resize mode
+        bind "m" { SwitchToMode "move"; } // LAYOUT: move mode
+        bind "$" { SwitchToMode "renamepane"; PaneNameInput 0; } // PANES: rename
+        bind "1" { GoToTab 1; SwitchToMode "normal"; } // TABS: go to
+        bind "2" { GoToTab 2; SwitchToMode "normal"; } // TABS: go to
+        bind "3" { GoToTab 3; SwitchToMode "normal"; } // TABS: go to
+        bind "4" { GoToTab 4; SwitchToMode "normal"; } // TABS: go to
+        bind "5" { GoToTab 5; SwitchToMode "normal"; } // TABS: go to
+        bind "6" { GoToTab 6; SwitchToMode "normal"; } // TABS: go to
+        bind "7" { GoToTab 7; SwitchToMode "normal"; } // TABS: go to
+        bind "8" { GoToTab 8; SwitchToMode "normal"; } // TABS: go to
+        bind "9" { GoToTab 9; SwitchToMode "normal"; } // TABS: go to
     }
     resize {
         bind "h" { Resize "Increase left"; }
