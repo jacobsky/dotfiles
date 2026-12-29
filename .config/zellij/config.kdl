@@ -6,7 +6,25 @@ pane_frame_style "titles"
 simplified_ui true
 show_startup_tips false
 show_release_notes false
-theme "catppuccin-mocha"
+theme "mocha-soft"
+
+// Catppuccin Mocha with lavender in the green slot. Zellij uses green for the
+// active tab, the active pane title and table titles.
+themes {
+    mocha-soft {
+        fg 205 214 244
+        bg 88 91 112
+        black 24 24 37
+        red 243 139 168
+        green 180 190 254
+        yellow 249 226 175
+        blue 137 180 250
+        magenta 245 194 231
+        cyan 137 220 235
+        white 205 214 244
+        orange 250 179 135
+    }
+}
 
 // Pin the shell. $SHELL can be zsh when Zellij starts from a zsh parent.
 // Alt-key choices below assume fish.
