@@ -40,6 +40,11 @@ scrollback_lines_to_serialize 2000
 
 // Closing the terminal window detaches. Running agents keep working.
 on_force_close "detach"
+// The quit prompt preselects detach, so Enter does not stop agents.
+on_quit "ask_detach"
+
+// A resurrected Claude pane continues the latest conversation in its directory.
+post_command_discovery_hook "case \"$RESURRECT_COMMAND\" in claude|*/claude) echo 'claude --continue';; *) printf '%s\\n' \"$RESURRECT_COMMAND\";; esac"
 
 // Show builds and tests in the inbox while they run, not only when they end.
 attention {
@@ -126,9 +131,9 @@ keybinds clear-defaults=true {
         bind "a" { GoToNextAttention; SwitchToMode "normal"; } // SESSIONS: needs you
         bind ";" { FocusLastPane; SwitchToMode "normal"; } // PANES: last
         bind "L" { ToggleSession; SwitchToMode "normal"; } // SESSIONS: last
-        // One session per project. Directories with the same basename share a session.
+        // One session per project. The parent name keeps equal basenames apart.
         bind "N" { // SESSIONS: open project
-            Run "fish" "-c" "set -l d (zoxide query -l | fzf); and zellij action switch-session (basename $d) --cwd $d --layout agentic" {
+            Run "fish" "-c" "set -l d (zoxide query -l | fzf); and zellij action switch-session (string join - (basename (dirname $d)) (basename $d)) --cwd $d --layout agentic" {
                 floating true
                 close_on_exit true
             }
@@ -172,6 +177,9 @@ keybinds clear-defaults=true {
         bind "r" { SwitchToMode "resize"; } // LAYOUT: resize mode
         bind "m" { SwitchToMode "move"; } // LAYOUT: move mode
         bind "$" { SwitchToMode "renamepane"; PaneNameInput 0; } // PANES: rename
+        bind "S" { SwitchToMode "renamesession"; SessionNameInput 0; } // SESSIONS: rename
+        bind "W" { WatchPane; SwitchToMode "normal"; } // PANES: watch
+        bind "M" { MutePane; SwitchToMode "normal"; } // PANES: mute
         bind "1" { GoToTab 1; SwitchToMode "normal"; } // TABS: go to
         bind "2" { GoToTab 2; SwitchToMode "normal"; } // TABS: go to
         bind "3" { GoToTab 3; SwitchToMode "normal"; } // TABS: go to
@@ -240,12 +248,27 @@ keybinds clear-defaults=true {
         bind "k" { ScrollUp; }
         bind "d" { HalfPageScrollDown; }
         bind "u" { HalfPageScrollUp; }
+        bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "e" { EditScrollback; SwitchToMode "normal"; }
+        bind "g" { ScrollToTop; }
+        bind "G" { ScrollToBottom; }
+    }
+    // Prompt jumps need OSC 133 marks from the shell.
+    shared_among "scroll" "search" {
+        bind "[" { ScrollToPreviousPrompt; }
+        bind "]" { ScrollToNextPrompt; }
+        bind "m" { SelectCommandAtScrollPosition; }
     }
     renametab {
         bind "esc" { UndoRenameTab; SwitchToMode "normal"; }
         bind "enter" { SwitchToMode "normal"; }
     }
-    shared_among "renametab" "renamepane" {
+    // The right-click menu also enters this mode.
+    renamesession {
+        bind "esc" { UndoRenameSession; SwitchToMode "normal"; }
+        bind "enter" { SwitchToMode "normal"; }
+    }
+    shared_among "renametab" "renamepane" "renamesession" {
         bind "Ctrl c" { SwitchToMode "normal"; }
     }
 }
