@@ -1,9 +1,16 @@
 // layouts/agentic.kdl: compact bar on top + agent-first swap layouts.
 default_layout "agentic"
-pane_frames false
+// Titles show which split needs you. Without them, only the tab gets a marker.
+pane_frames true
+pane_frame_style "titles"
 simplified_ui true
 show_startup_tips false
 show_release_notes false
+theme "catppuccin-mocha"
+
+// Pin the shell. $SHELL can be zsh when Zellij starts from a zsh parent.
+// Alt-key choices below assume fish.
+default_shell "fish"
 
 // Agents print long output. Keep more scrollback for review and EditScrollback.
 scroll_buffer_size 100000
@@ -52,6 +59,19 @@ keybinds clear-defaults=true {
         bind "x" { CloseFocus; SwitchToMode "normal"; }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "normal"; }
         bind "d" { Detach; SwitchToMode "normal"; }
+        // clear-defaults removes Ctrl q. This is the only Quit binding.
+        bind "Q" { Quit; }
+        bind "Tab" { ToggleTab; SwitchToMode "normal"; }
+        bind "X" { CloseTab; SwitchToMode "normal"; }
+        bind "<" { MoveTab "left"; }
+        bind ">" { MoveTab "right"; }
+        bind "b" { BreakPane; SwitchToMode "normal"; }
+        // Open agent output in the editor without the scroll-mode step.
+        bind "e" { EditScrollback; SwitchToMode "normal"; }
+        bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
+        // tmux default split keys.
+        bind "\"" { NewPane "down"; SwitchToMode "normal"; }
+        bind "%" { NewPane "right"; SwitchToMode "normal"; }
         bind "w" {
             LaunchOrFocusPlugin "session-manager" {
                 floating true
@@ -66,6 +86,50 @@ keybinds clear-defaults=true {
         bind "space" { NextSwapLayout; }
         // Inbox: panes that need you (agent approvals, failures, done commands).
         bind "g" { ToggleSessionCard; SwitchToMode "normal"; }
+        // Can switch session to reach the pane that needs you.
+        bind "a" { GoToNextAttention; SwitchToMode "normal"; }
+        bind ";" { FocusLastPane; SwitchToMode "normal"; }
+        bind "L" { ToggleSession; SwitchToMode "normal"; }
+        // One session per project. Directories with the same basename share a session.
+        bind "N" {
+            Run "fish" "-c" "set -l d (zoxide query -l | fzf); and zellij action switch-session (basename $d) --cwd $d --layout agentic" {
+                floating true
+                close_on_exit true
+            }
+            SwitchToMode "normal"
+        }
+        bind "C" {
+            Run "claude" {
+                direction "Right"
+                name "claude"
+            }
+            SwitchToMode "normal"
+        }
+        // On failure, wait for Enter. close_on_exit alone hides the error.
+        bind "J" {
+            Run "sh" "-c" "jjui || { printf '\\n[exit %s] Press Enter to close.' $?; read -r _; }" {
+                name "jjui"
+                floating true
+                close_on_exit true
+                x "5%"
+                y "5%"
+                width "90%"
+                height "90%"
+            }
+            SwitchToMode "normal"
+        }
+        bind "G" {
+            Run "sh" "-c" "lazygit || { printf '\\n[exit %s] Press Enter to close.' $?; read -r _; }" {
+                name "lazygit"
+                floating true
+                close_on_exit true
+                x "5%"
+                y "5%"
+                width "90%"
+                height "90%"
+            }
+            SwitchToMode "normal"
+        }
         bind "f" { ToggleFloatingPanes; SwitchToMode "normal"; }
         bind "F" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
         bind "s" { ToggleActiveSyncTab; SwitchToMode "normal"; }
@@ -119,6 +183,10 @@ keybinds clear-defaults=true {
         bind "k" { ScrollUp; }
         bind "PageDown" { PageScrollDown; }
         bind "PageUp" { PageScrollUp; }
+        bind "g" { ScrollToTop; }
+        bind "G" { ScrollToBottom; }
+        bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "q" { ScrollToBottom; SwitchToMode "normal"; }
     }
     entersearch {
         bind "Ctrl c" { SwitchToMode "scroll"; }
@@ -132,6 +200,10 @@ keybinds clear-defaults=true {
         bind "c" { SearchToggleOption "CaseSensitivity"; }
         bind "w" { SearchToggleOption "Wrap"; }
         bind "o" { SearchToggleOption "WholeWord"; }
+        bind "j" { ScrollDown; }
+        bind "k" { ScrollUp; }
+        bind "d" { HalfPageScrollDown; }
+        bind "u" { HalfPageScrollUp; }
     }
     renametab {
         bind "esc" { UndoRenameTab; SwitchToMode "normal"; }

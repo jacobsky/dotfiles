@@ -1,6 +1,7 @@
 // Agentic layout: compact bar on top, agent-first swap layouts.
 // Alt [ / Alt ] (or tmux-mode space) cycle the swap layouts below.
 layout {
+    // Keep identical to tab_template "ui" below. Change both together.
     default_tab_template {
         pane size=1 borderless=true {
             plugin location="compact-bar"
@@ -8,6 +9,7 @@ layout {
         children
     }
 
+    // Keep identical to default_tab_template above. Change both together.
     tab_template name="ui" {
         pane size=1 borderless=true {
             plugin location="compact-bar"
@@ -51,6 +53,15 @@ layout {
         }
         ui max_panes=7 {
             pane {
+                pane split_direction="vertical" { pane; pane; pane; }
+                pane split_direction="vertical" { children; }
+            }
+        }
+        // 3x3 plus a fourth row. Without this, no swap layout matches 10+ panes.
+        ui max_panes=13 {
+            pane {
+                pane split_direction="vertical" { pane; pane; pane; }
+                pane split_direction="vertical" { pane; pane; pane; }
                 pane split_direction="vertical" { pane; pane; pane; }
                 pane split_direction="vertical" { children; }
             }
